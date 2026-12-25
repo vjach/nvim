@@ -1,0 +1,207 @@
+*cheatsheets.txt*   Personal plugin cheatsheets (leader is \)
+
+                                                              *cheatsheets*
+Index~
+  |nvim-autopairs-cheatsheet|     auto close brackets and quotes
+  |nvim-surround-cheatsheet|      add / change / delete surroundings
+  |copilot-cheatsheet|            Copilot inline completion (copilot.vim)
+  |blink.cmp-cheatsheet|          completion menu
+  |telescope-cheatsheet|     fuzzy finder and symbol jumping
+  |lsp-cheatsheet|     LSP keys (gd, gr, K, ...)
+  |nvim-tree-cheatsheet|      file explorer
+  |conform-cheatsheet|       formatting
+  |nvim-treesitter-cheatsheet|    highlighting and folds
+  |mason-cheatsheet|         LSP / tool installer
+  |bigfile-cheatsheet|       big file protection
+
+Tags are all named <plugin>-cheatsheet so the plugins' own help pages are
+not shadowed: e.g. `:help nvim-autopairs-cheatsheet` (cheatsheet) vs
+`:help nvim-autopairs` (original).
+
+==============================================================================
+nvim-autopairs                       *nvim-autopairs-cheatsheet*
+
+Insert mode, defaults (setup with no options):
+
+  Type              Result                  Notes~
+  `(` `[` `{`         pair inserted           cursor between
+  `'` `"` `` ` ``       pair inserted           not after a word char
+  `)` `]` `}` `"`     jumps over closer       if next char is the closer
+  `<BS>`              deletes both            when between an empty pair
+  `<CR>`              expands to 3 lines      when between `{}` / `()` / `[]`
+  `<C-h>`             same as <BS>
+
+Not enabled: fast_wrap (<M-e>); needs `fast_wrap = {}` in setup.
+Toggle at runtime: `:lua require("nvim-autopairs").toggle()`
+Config: lua/plugins/nvim-surround-autopair.lua
+
+==============================================================================
+nvim-surround                         *nvim-surround-cheatsheet*
+
+  Keys                 Action                         Example~
+  `ys{motion}{char}`     add surround                   `ysiw)`  word -> (word)
+  `yss{char}`            add around whole line          `yss"`
+  `yS{motion}{char}`     add, delimiters on own lines
+  `ds{char}`             delete surround                `ds"`
+  `cs{old}{new}`         change surround                `cs'"`  'x' -> "x"
+  `S{char}` (visual)     surround selection             `viwS]`
+  `<C-g>s{char}` (ins)   surround cursor (insert mode)
+
+Chars: `)` adds without space, `(` adds with space (`b` = parens).
+Aliases: `b` ()  `B` {}  `r` []  `a` <>  `q` any quote
+Specials: `t` HTML tag (`ysiwt` prompts for tag), `f` function call
+  (`ysiwf` prompts for name; `dsf` / `csf` remove / rename it).
+`.` repeats any of the above.
+
+==============================================================================
+copilot (copilot.vim)                              *copilot-cheatsheet*
+
+  Key (insert)     Action~
+  `<Tab>`            accept suggestion
+  `<M-Right>`        accept next word
+  `<M-C-Right>`      accept next line
+  `<M-]>` / `<M-[>`    next / previous suggestion
+  `<C-]>`            dismiss
+  `<M-\>`            request suggestion (default)
+  `<M-g>`            request suggestion (custom, in lua/plugins/copilot.lua)
+  `<M-CR>`           open suggestions panel
+
+  Command                Action~
+  `:Copilot setup`         sign in (first time)
+  `:Copilot status`        show status
+  `:Copilot enable` / `disable`
+  `:Copilot panel`         open panel
+  `:Copilot signout`
+
+Note: <Tab> is also used by blink.cmp (set to fallback), so no conflict.
+Needs Node.js (recent versions; set `vim.g.copilot_node_command` if needed).
+Disable per filetype: `vim.g.copilot_filetypes = { markdown = false }`
+
+==============================================================================
+blink.cmp                                  *blink.cmp-cheatsheet*
+
+Auto popup is OFF in this config; open it manually.
+
+  Key (insert)        Action~
+  `<C-space>`           open menu / toggle docs
+  `<C-n>` `<Down>`        next item
+  `<C-p>` `<Up>`          previous item
+  `<C-y>`               accept item
+  `<C-e>`               hide menu
+  `<C-b>` / `<C-f>`       scroll docs up / down
+  `<C-k>`               toggle signature help
+  `<Tab>` `<S-Tab>`       passed through (Copilot / normal)
+
+Sources: lsp, path, snippets, buffer.   Config: lua/plugins/blink.lua
+
+==============================================================================
+telescope.nvim                        *telescope-cheatsheet*
+
+  Key (normal)      Action~
+  `<leader>o`         symbols in current file
+  `<leader>s`         search symbols in workspace
+  `<leader>ff`        find files
+  `<leader>fg`        live grep (needs ripgrep)
+  `<leader>fb`        buffers
+  `gi`                LSP implementations
+
+  In the picker (insert mode)~
+  `<C-n>` `<C-p>`       next / previous
+  `<CR>`                open
+  `<C-x>` `<C-v>` `<C-t>`  open in split / vsplit / tab
+  `<C-u>` `<C-d>`       scroll preview
+  `<C-q>`               send to quickfix
+  `<Esc>`               go to normal mode (q or <Esc> again to close)
+  `<C-c>`               close
+  `?` (normal)          show mappings
+
+Config: lua/plugins/telescope.lua
+
+==============================================================================
+LSP keys                                              *lsp-cheatsheet*
+
+Set on LspAttach in init.lua (pyright, clangd, cmake via mason-lspconfig).
+
+  Key               Action~
+  `gd`                go to definition
+  `gr`                references
+  `K`                 hover docs
+  `<leader>rn`        rename symbol
+  `<leader>ca`        code action
+  `gi`                implementations (Telescope)
+  `<leader>o`         document symbols (Telescope)
+  `<leader>s`         workspace symbols (Telescope)
+
+Built-in defaults (nvim 0.11+): `grn` rename, `gra` code action, `grr`
+references, `gri` implementation, `gO` document symbols, `<C-s>` (insert)
+signature help, `[d` `]d` prev / next diagnostic, `<C-w>d` diagnostic float.
+Commands: `:LspInfo` (`:checkhealth vim.lsp`), `:LspRestart`.
+
+==============================================================================
+nvim-tree.lua                          *nvim-tree-cheatsheet*
+
+  Global key        Action~
+  `<leader>e`         toggle tree
+  `<leader>m`         toggle mark
+  `<leader>x`         cut          (`<leader>c` copy, `<leader>p` paste)
+  `<leader>r`         rename
+  `<leader>d`         delete
+
+  Inside the tree (defaults)~
+  `<CR>` `o`            open file / toggle folder
+  `<C-v>` `<C-x>` `<C-t>`  open in vsplit / split / tab
+  `<Tab>`               preview
+  `a`                   create (end name with / for a folder)
+  `d` `r`               delete / rename
+  `x` `c` `p`             cut / copy / paste
+  `y` `Y` `gy`            copy name / relative path / absolute path
+  `H`                   toggle dotfiles (hidden by default here)
+  `I`                   toggle git-ignored
+  `R`                   refresh
+  `E` `W`               expand all / collapse all
+  `-`                   go to parent dir
+  `<C-]>`               cd into folder
+  `f` `F`               live filter / clear filter
+  `m` `bmv`             mark / move marked
+  `g?`                  show all mappings
+  `q`                   close
+
+==============================================================================
+conform.nvim                          *conform-cheatsheet*
+
+  `<leader>f`         format buffer (LSP fallback)
+  `:ConformInfo`      show formatters for this buffer
+
+Formatters: python=black, c/cpp=clang_format, cmake=cmake_format, lua=stylua.
+Format on save is off.   Config: lua/plugins/conform.lua
+
+==============================================================================
+nvim-treesitter                  *nvim-treesitter-cheatsheet*
+
+  `:TSUpdate`                update parsers
+  `:TSInstall {lang}`        install parser
+  `:TSInstallInfo`           list parsers
+  `:Inspect`                 show highlight groups under cursor
+  `:InspectTree`             show syntax tree
+  `zc` `zo` `za` `zR` `zM`     fold close / open / toggle / open all / close all
+
+Folds use treesitter (foldexpr) but 'foldenable' is off; `zi` toggles.
+
+==============================================================================
+mason.nvim                              *mason-cheatsheet*
+
+  `:Mason`                   UI.  Inside: `i` install, `X` uninstall,
+                           `U` update all, `/` filter, `g?` help
+  `:MasonInstall {pkg}`      `:MasonUninstall {pkg}`   `:MasonUpdate`
+  `:MasonLog`
+
+Auto-installed: pyright, clangd, cmake (LSP); black, clang-format,
+cmakelang, stylua, tree-sitter-cli (tools).
+
+==============================================================================
+bigfile.nvim                          *bigfile-cheatsheet*
+
+Files over 2 MB automatically get syntax, treesitter, LSP, matchparen and
+filetype detection turned off. No keys or commands.
+
+ vim:tw=78:ts=8:ft=help:norl:
