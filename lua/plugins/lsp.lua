@@ -32,6 +32,7 @@ return {
 				cmd = {
 					"clangd",
 					"--background-index",
+					"--compile-commands-dir=build",
 					"--clang-tidy",
 					"--completion-style=detailed",
 					"--header-insertion=iwyu",

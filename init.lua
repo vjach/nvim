@@ -25,6 +25,23 @@ vim.api.nvim_create_autocmd("LspAttach", {
     vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
     vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
 
+    -- Restart the server if it exits unexpectedly while buffers still use it
+    vim.api.nvim_create_autocmd("LspDetach", {
+      buffer = args.buf,
+      once = true,
+      callback = function(ev)
+        local id = ev.data.client_id
+        vim.defer_fn(function()
+          local c = vim.lsp.get_client_by_id(id)
+          if c and not c:is_stopped() then return end
+          if vim.api.nvim_buf_is_valid(args.buf) and vim.bo[args.buf].buflisted then
+            vim.lsp.enable(client.name, false)
+            vim.lsp.enable(client.name, true)
+          end
+        end, 1000)
+      end,
+    })
+
     -- Disable semantic highlighting from LSP
     client.server_capabilities.semanticTokensProvider = nil
   end,
