@@ -33,6 +33,7 @@ return {
 					"clangd",
 					"--background-index",
 					"--compile-commands-dir=build",
+					"--query-driver=/usr/bin/c++,/usr/bin/g++*,/usr/bin/gcc*",
 					"--clang-tidy",
 					"--completion-style=detailed",
 					"--header-insertion=iwyu",
